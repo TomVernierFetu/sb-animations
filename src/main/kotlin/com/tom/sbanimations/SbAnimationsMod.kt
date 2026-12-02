@@ -16,7 +16,7 @@ object SbAnimationsMod : ClientModInitializer {
     private var pendingScreen = PendingScreen.NONE
 
     override fun onInitializeClient() {
-        AnimationsConfig.load()
+        runCatching { AnimationsConfig.load() }
         ClientLifecycleEvents.CLIENT_STARTED.register {
             AutoUpdater.checkAsync()
         }

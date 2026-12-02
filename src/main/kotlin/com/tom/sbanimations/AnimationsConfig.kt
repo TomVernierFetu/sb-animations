@@ -5,8 +5,10 @@ import net.fabricmc.loader.api.FabricLoader
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 
 data class AnimationsData(
+    var schemaVersion: Int = 1,
     var enabled: Boolean = true,
     var size: Float = 0.5f,
     var x: Float = 0.0f,
@@ -25,7 +27,7 @@ data class AnimationsData(
 
 object AnimationsConfig {
     private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val configPath: Path = FabricLoader.getInstance().configDir.resolve("sb-animations.json")
+    private val configPath: Path by lazy { FabricLoader.getInstance().configDir.resolve("sb-animations.json") }
 
     @Volatile
     var data = AnimationsData()
@@ -47,20 +49,57 @@ object AnimationsConfig {
     @JvmStatic val shouldStopSwing get() = data.enabled && data.noSwing
 
     fun load() {
-        if (!Files.exists(configPath)) {
-            save()
-            return
-        }
-        runCatching {
-            val raw = Files.readString(configPath, StandardCharsets.UTF_8)
-            gson.fromJson(raw, AnimationsData::class.java)?.let { data = it }
-        }
+        data = loadFromPath(configPath)
     }
 
-    fun save() {
+    internal fun loadFromPath(path: Path): AnimationsData {
+        if (!Files.exists(path)) {
+            saveToPath(path, AnimationsData())
+            return AnimationsData()
+        }
+        val parsed = runCatching {
+            val raw = Files.readString(path, StandardCharsets.UTF_8)
+            parse(raw)
+        }.getOrNull()
+        if (parsed != null) return parsed
+
         runCatching {
-            Files.createDirectories(configPath.parent)
-            Files.writeString(configPath, gson.toJson(data), StandardCharsets.UTF_8)
+            Files.copy(path, path.resolveSibling("${path.fileName}.corrupt.bak"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        return AnimationsData()
+    }
+
+    internal fun parse(raw: String): AnimationsData? = runCatching {
+        val loaded = gson.fromJson(raw, AnimationsData::class.java) ?: return null
+        val channel: String? = loaded.updateChannel
+        val safeSize = if (loaded.size.isFinite()) loaded.size.coerceIn(0.1f, 3.0f) else 0.5f
+        AnimationsData(
+            schemaVersion = 1,
+            enabled = loaded.enabled,
+            size = safeSize,
+            x = if (loaded.x.isFinite()) loaded.x.coerceIn(-2.0f, 2.0f) else 0.0f,
+            y = if (loaded.y.isFinite()) loaded.y.coerceIn(-2.0f, 2.0f) else 0.0f,
+            z = if (loaded.z.isFinite()) loaded.z.coerceIn(-2.0f, 2.0f) else -0.15f,
+            yaw = if (loaded.yaw.isFinite()) loaded.yaw else 0.0f,
+            pitch = if (loaded.pitch.isFinite()) loaded.pitch else 0.0f,
+            roll = if (loaded.roll.isFinite()) loaded.roll else 0.0f,
+            ignoreHaste = loaded.ignoreHaste,
+            speed = loaded.speed.coerceIn(0, 32),
+            disableReSwing = loaded.disableReSwing,
+            noEquipReset = loaded.noEquipReset,
+            noSwing = loaded.noSwing,
+            updateChannel = if (channel.isNullOrBlank()) "stable" else channel
+        )
+    }.getOrNull()
+
+    fun save() {
+        saveToPath(configPath, data)
+    }
+
+    internal fun saveToPath(path: Path, cfg: AnimationsData) {
+        runCatching {
+            Files.createDirectories(path.parent)
+            Files.writeString(path, gson.toJson(cfg), StandardCharsets.UTF_8)
         }
     }
 
