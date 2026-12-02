@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.network.chat.Component
 
 object SbAnimationsMod : ClientModInitializer {
-    private var openScreenNextTick = false
+    private enum class PendingScreen { NONE, MAIN, CONFIG }
+
+    private var pendingScreen = PendingScreen.NONE
 
     override fun onInitializeClient() {
         AnimationsConfig.load()
@@ -18,9 +20,16 @@ object SbAnimationsMod : ClientModInitializer {
 
         // Ouvre le menu au tick suivant pour eviter que le chat se referme par-dessus
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            if (openScreenNextTick) {
-                openScreenNextTick = false
-                mc.gui.setScreen(AnimationsConfigScreen(null))
+            when (pendingScreen) {
+                PendingScreen.MAIN -> {
+                    pendingScreen = PendingScreen.NONE
+                    mc.gui.setScreen(AnimationsScreens.createMainScreen(null))
+                }
+                PendingScreen.CONFIG -> {
+                    pendingScreen = PendingScreen.NONE
+                    mc.gui.setScreen(AnimationsScreens.createConfigScreen(null))
+                }
+                PendingScreen.NONE -> Unit
             }
         }
 
@@ -36,9 +45,13 @@ object SbAnimationsMod : ClientModInitializer {
             dispatcher.register(
                 ClientCommands.literal("anim")
                     .executes {
-                        openScreenNextTick = true
+                        pendingScreen = PendingScreen.MAIN
                         1
                     }
+                    .then(ClientCommands.literal("config").executes {
+                        pendingScreen = PendingScreen.CONFIG
+                        1
+                    })
                     .then(ClientCommands.literal("toggle").executes { ctx ->
                         AnimationsConfig.data.enabled = !AnimationsConfig.data.enabled
                         AnimationsConfig.save()
