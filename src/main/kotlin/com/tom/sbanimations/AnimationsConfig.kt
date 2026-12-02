@@ -19,7 +19,8 @@ data class AnimationsData(
     var speed: Int = 6,
     var disableReSwing: Boolean = false,
     var noEquipReset: Boolean = true,
-    var noSwing: Boolean = true
+    var noSwing: Boolean = true,
+    var updateChannel: String = "stable"
 )
 
 object AnimationsConfig {
@@ -63,6 +64,14 @@ object AnimationsConfig {
         }
     }
 
+    fun isBetaChannel(): Boolean = data.updateChannel.equals("beta", ignoreCase = true)
+
+    fun toggleUpdateChannel(): String {
+        data.updateChannel = if (isBetaChannel()) "stable" else "beta"
+        save()
+        return data.updateChannel
+    }
+
     fun resetToVanilla() {
         data = AnimationsData(
             enabled = true,
@@ -77,7 +86,8 @@ object AnimationsConfig {
             speed = 6,
             disableReSwing = false,
             noEquipReset = false,
-            noSwing = false
+            noSwing = false,
+            updateChannel = data.updateChannel
         )
         save()
     }
