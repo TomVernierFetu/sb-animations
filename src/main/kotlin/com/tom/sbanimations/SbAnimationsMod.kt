@@ -39,7 +39,7 @@ object SbAnimationsMod : ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register { _, _, mc ->
             AutoUpdater.consumePendingNotification()?.let { ver ->
                 mc.gui.hud.chat.addClientSystemMessage(
-                    Component.literal("§a[SB Animations]§f Mise a jour $ver telechargee ! Active au prochain lancement.")
+                    Component.literal("§a[SB Animations]§f Update $ver downloaded! Active on next launch.")
                 )
             }
         }
@@ -58,7 +58,7 @@ object SbAnimationsMod : ClientModInitializer {
                     .then(ClientCommands.literal("toggle").executes { ctx ->
                         AnimationsConfig.data.enabled = !AnimationsConfig.data.enabled
                         AnimationsConfig.save()
-                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f ${if (AnimationsConfig.data.enabled) "Active" else "Desactive"}"))
+                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f ${if (AnimationsConfig.data.enabled) "Enabled" else "Disabled"}"))
                         1
                     })
                     .then(ClientCommands.literal("size").then(
@@ -81,12 +81,12 @@ object SbAnimationsMod : ClientModInitializer {
                     ))
                     .then(ClientCommands.literal("reset").executes { ctx ->
                         AnimationsConfig.resetToVanilla()
-                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f Reglages remis a zero (Vanilla)."))
+                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f Reset to Vanilla defaults."))
                         1
                     })
                     .then(ClientCommands.literal("update").executes { ctx ->
                         val mc = ctx.source.client
-                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f Verification des mises a jour..."))
+                        ctx.source.sendFeedback(Component.literal("§a[SB Animations]§f Checking for updates..."))
                         AutoUpdater.checkAsync { msg ->
                             mc.execute {
                                 mc.gui.hud.chat.addClientSystemMessage(Component.literal("§a[SB Animations]§f $msg"))

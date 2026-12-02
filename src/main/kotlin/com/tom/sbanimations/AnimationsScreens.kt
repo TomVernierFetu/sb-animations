@@ -18,15 +18,15 @@ object AnimationsScreens {
         repoUrl = "https://github.com/TomVernierFetu/sb-animations",
         configTarget = "sb-animations.json",
         tips = listOf(
-            "Tape /anim pour ce menu ou /anim config pour ouvrir directement les reglages.",
-            "Fais clic droit sur n'importe quel slider pour le remettre a sa valeur par defaut.",
-            "Tu peux ajuster rapidement avec /anim size <val> ou /anim speed <val>.",
-            "Zero dependance a Odin : marche sur toutes tes instances Fabric 26.2."
+            "Type /anim for this menu or /anim config to jump straight to settings.",
+            "Right-click any slider to reset it to its default value.",
+            "Quick-adjust values with /anim size <val> or /anim speed <val>.",
+            "Standalone Fabric 26.2 mod with zero Odin dependency."
         ),
         statusProvider = {
             val d = AnimationsConfig.data
-            val state = if (d.enabled) "§aActive" else "§cDesactive"
-            "§7Etat : $state"
+            val state = if (d.enabled) "§aEnabled" else "§cDisabled"
+            "§7Status: $state"
         },
         onCheckUpdate = { onResult -> AutoUpdater.checkAsync(onResult) }
     )
@@ -35,7 +35,7 @@ object AnimationsScreens {
         ModMainScreen(parent, meta) { main -> createConfigScreen(main) }
 
     fun createConfigScreen(parent: Screen?): Screen {
-        var updateBadge = AutoUpdater.downloadedVersion?.let { "MAJ $it prete" } ?: currentVersion()
+        var updateBadge = AutoUpdater.downloadedVersion?.let { "Update $it ready" } ?: currentVersion()
 
         val categories = listOf(
             ConfigCategory(
@@ -44,9 +44,9 @@ object AnimationsScreens {
                 nodes = listOf(
                     ConfigNode.Option(
                         ConfigOption.Action(
-                            title = "SB Animations Menu Principal",
-                            description = "Ouvre l'ecran d'accueil general avec les liens GitHub, dossiers et astuces.",
-                            buttonLabel = { "Ouvrir" },
+                            title = "SB Animations Main Menu",
+                            description = "Open the main screen with GitHub links, folders and tips.",
+                            buttonLabel = { "Open" },
                             onPress = {
                                 val mc = Minecraft.getInstance()
                                 if (parent is ModMainScreen) {
@@ -59,16 +59,16 @@ object AnimationsScreens {
                     ),
                     ConfigNode.Option(
                         ConfigOption.Toggle(
-                            title = "Activer SB Animations",
-                            description = "Active ou desactive toutes les transformations de main et d'animations.",
+                            title = "Enable SB Animations",
+                            description = "Enable or disable all custom first-person hand & swing animations.",
                             getter = { AnimationsConfig.data.enabled },
                             setter = { AnimationsConfig.data.enabled = it }
                         )
                     ),
                     ConfigNode.Option(
                         ConfigOption.Action(
-                            title = "Reset Vanilla",
-                            description = "Remet toutes les positions, rotations et vitesses sur les valeurs Vanilla.",
+                            title = "Reset to Vanilla",
+                            description = "Reset all offsets, rotations and swing speeds back to Vanilla.",
                             buttonLabel = { "Reset" },
                             onPress = { AnimationsConfig.resetToVanilla() }
                         )
@@ -81,13 +81,13 @@ object AnimationsScreens {
                 nodes = listOf(
                     ConfigNode.Group(
                         id = "position",
-                        title = "Taille & Position",
+                        title = "Scale & Position",
                         defaultExpanded = true,
                         children = listOf(
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
-                                    title = "Size (Taille)",
-                                    description = "Echelle de l'item tenu en premiere personne (clic droit pour remettre a 0.50).",
+                                    title = "Size",
+                                    description = "Held item scale in first person (right-click to reset to 0.50).",
                                     min = 0.1f,
                                     max = 3.0f,
                                     step = 0.05f,
@@ -99,7 +99,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Position X",
-                                    description = "Decalage horizontal de l'item tenu a l'ecran (gauche / droite).",
+                                    description = "Horizontal offset of the held item (left / right).",
                                     min = -2.5f,
                                     max = 1.5f,
                                     step = 0.05f,
@@ -111,7 +111,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Position Y",
-                                    description = "Decalage vertical de l'item tenu a l'ecran (haut / bas).",
+                                    description = "Vertical offset of the held item (up / down).",
                                     min = -1.5f,
                                     max = 1.5f,
                                     step = 0.05f,
@@ -123,7 +123,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Position Z",
-                                    description = "Profondeur de l'item tenu (plus proche ou plus loin de la camera).",
+                                    description = "Depth offset of the held item (closer or farther from camera).",
                                     min = -1.5f,
                                     max = 3.0f,
                                     step = 0.05f,
@@ -142,7 +142,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Yaw",
-                                    description = "Rotation horizontale (gauche / droite) de l'item tenu en degres.",
+                                    description = "Horizontal rotation (left / right) of the held item in degrees.",
                                     min = -180f,
                                     max = 180f,
                                     step = 1f,
@@ -154,7 +154,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Pitch",
-                                    description = "Inclinaison avant / arriere de l'item tenu en degres.",
+                                    description = "Forward / backward tilt of the held item in degrees.",
                                     min = -180f,
                                     max = 180f,
                                     step = 1f,
@@ -166,7 +166,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.FloatSlider(
                                     title = "Roll",
-                                    description = "Roulis (inclinaison laterale) de l'item tenu en degres.",
+                                    description = "Sideways roll of the held item in degrees.",
                                     min = -180f,
                                     max = 180f,
                                     step = 1f,
@@ -181,17 +181,17 @@ object AnimationsScreens {
             ),
             ConfigCategory(
                 id = "swing",
-                name = "Swing & Effets",
+                name = "Swing & Effects",
                 nodes = listOf(
                     ConfigNode.Group(
                         id = "swing_speed",
-                        title = "Vitesse & Effets",
+                        title = "Speed & Effects",
                         defaultExpanded = true,
                         children = listOf(
                             ConfigNode.Option(
                                 ConfigOption.IntSlider(
                                     title = "Swing Speed",
-                                    description = "Duree du mouvement de coup (plus petit = plus rapide, 6 = Vanilla).",
+                                    description = "Swing animation duration (lower = faster, 6 = Vanilla).",
                                     min = 0,
                                     max = 32,
                                     defaultValue = 6,
@@ -202,7 +202,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.Toggle(
                                     title = "Ignore Effects",
-                                    description = "Ignore Haste et Mining Fatigue pour garder une vitesse de swing constante.",
+                                    description = "Ignore Haste and Mining Fatigue for consistent swing speed.",
                                     getter = { AnimationsConfig.data.ignoreHaste },
                                     setter = { AnimationsConfig.data.ignoreHaste = it }
                                 )
@@ -211,13 +211,13 @@ object AnimationsScreens {
                     ),
                     ConfigNode.Group(
                         id = "swing_behavior",
-                        title = "Comportement du Bras",
+                        title = "Arm Behavior",
                         defaultExpanded = true,
                         children = listOf(
                             ConfigNode.Option(
                                 ConfigOption.Toggle(
                                     title = "No Swing",
-                                    description = "Supprime l'animation de balancement du bras lors d'un clic.",
+                                    description = "Suppress sideways arm swing animation while clicking.",
                                     getter = { AnimationsConfig.data.noSwing },
                                     setter = { AnimationsConfig.data.noSwing = it }
                                 )
@@ -225,7 +225,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.Toggle(
                                     title = "Disable Re-Swing",
-                                    description = "Evite de relancer l'animation de swing quand une animation est deja en cours.",
+                                    description = "Prevent restarting a swing animation while one is already playing.",
                                     getter = { AnimationsConfig.data.disableReSwing },
                                     setter = { AnimationsConfig.data.disableReSwing = it }
                                 )
@@ -233,7 +233,7 @@ object AnimationsScreens {
                             ConfigNode.Option(
                                 ConfigOption.Toggle(
                                     title = "No Equip Reset",
-                                    description = "Supprime le mouvement de baisse/remontee quand l'item ou ses NBT changent.",
+                                    description = "Remove dip/re-equip animation when held item or NBT updates.",
                                     getter = { AnimationsConfig.data.noEquipReset },
                                     setter = { AnimationsConfig.data.noEquipReset = it }
                                 )
@@ -244,34 +244,34 @@ object AnimationsScreens {
             ),
             ConfigCategory(
                 id = "updates",
-                name = "Mises a jour",
+                name = "Updates",
                 nodes = listOf(
                     ConfigNode.Option(
                         ConfigOption.Info(
-                            title = "Statut de version",
-                            description = "Version actuelle installee sur cette instance Fabric 26.2.",
+                            title = "Version Status",
+                            description = "Currently installed mod version on Fabric 26.2.",
                             badgeProvider = { updateBadge }
                         )
                     ),
                     ConfigNode.Option(
                         ConfigOption.Cycle(
-                            title = "Canal de mise a jour",
-                            description = "Stable : uniquement les versions validees. Beta : recoit aussi les builds de test (-beta) des qu'ils sortent.",
+                            title = "Update Channel",
+                            description = "Stable: validated releases only. Beta: also receives test (-beta) builds.",
                             valueLabel = { if (AnimationsConfig.isBetaChannel()) "Beta" else "Stable" },
                             onCycle = { AnimationsConfig.toggleUpdateChannel() }
                         )
                     ),
                     ConfigNode.Option(
                         ConfigOption.Action(
-                            title = "Verifier les mises a jour",
-                            description = "Interroge GitHub Releases selon le canal choisi et telecharge la derniere version disponible.",
-                            buttonLabel = { "Verifier" },
+                            title = "Check for Updates",
+                            description = "Check GitHub Releases for the selected channel and download if newer.",
+                            buttonLabel = { "Check" },
                             onPress = {
-                                updateBadge = "Verification..."
+                                updateBadge = "Checking..."
                                 AutoUpdater.checkAsync { msg ->
                                     Minecraft.getInstance().execute {
-                                        updateBadge = AutoUpdater.downloadedVersion?.let { "MAJ $it prete" }
-                                            ?: if (msg.contains("a jour", ignoreCase = true)) "A jour" else "Erreur"
+                                        updateBadge = AutoUpdater.downloadedVersion?.let { "Update $it ready" }
+                                            ?: if (msg.contains("up to date", ignoreCase = true)) "Up to date" else "Error"
                                     }
                                 }
                             }
